@@ -9,9 +9,18 @@ export interface Page<T> {
 }
 export class ApiError extends Error {
   readonly status: number
-  constructor(message: string, status: number) {
+  readonly code?: string
+  readonly retryAfterSeconds?: number
+  constructor(
+    message: string,
+    status: number,
+    code?: string,
+    retryAfterSeconds?: number,
+  ) {
     super(message)
     this.status = status
+    this.code = code
+    this.retryAfterSeconds = retryAfterSeconds
   }
 }
 const messages: Record<string, string> = {
@@ -106,6 +115,8 @@ export async function request<T>(
         (response.status === 404 ? 'Bản ghi không còn tồn tại.' : detail) ||
         `Yêu cầu thất bại (${response.status}).`,
       response.status,
+      problem?.code,
+      problem?.retryAfterSeconds,
     )
   }
   return response.status === 204 ? (undefined as T) : response.json()
