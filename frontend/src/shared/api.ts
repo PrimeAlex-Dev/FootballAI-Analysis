@@ -9,6 +9,7 @@ export interface Page<T> {
 }
 const messages: Record<string, string> = {
   'Invalid username or password': 'Tên đăng nhập hoặc mật khẩu không đúng.',
+  'Account is blocked': 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.',
   'Username already exists': 'Tên đăng nhập đã tồn tại.',
   'Current password is incorrect': 'Mật khẩu hiện tại không đúng.',
   'Cannot remove an active admin account':

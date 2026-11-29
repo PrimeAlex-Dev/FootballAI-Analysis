@@ -70,9 +70,11 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserAccount authenticate(String name, String password) {
         UserAccount user = users.findByUsernameIgnoreCase(name == null ? "" : name.trim()).orElse(null);
-        if (user == null || user.getStatus() != UserStatus.ACTIVE
-                || !passwords.matches(password, user.getPasswordHash())) {
+        if (user == null || !passwords.matches(password, user.getPasswordHash())) {
             throw new BusinessException(HttpStatus.UNAUTHORIZED, "Invalid username or password");
+        }
+        if (user.getStatus() == UserStatus.BLOCKED) {
+            throw new BusinessException(HttpStatus.FORBIDDEN, "Account is blocked");
         }
         return user;
     }
