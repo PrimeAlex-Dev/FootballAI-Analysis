@@ -11,6 +11,8 @@ import {
   CalendarClock,
 } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../auth/Auth'
 import '../template-ui/template-ui.css'
 import './dashboard.css'
 const entries = [
@@ -45,6 +47,12 @@ const entries = [
     icon: CalendarDays,
   },
   {
+    path: '/dashboard/users',
+    label: 'Người dùng',
+    description: 'Quản lý tài khoản và quyền truy cập.',
+    icon: Users,
+  },
+  {
     path: '/dashboard/competition-seasons',
     label: 'Giải đấu theo mùa',
     description: 'Kết nối giải đấu với các mùa giải.',
@@ -52,6 +60,8 @@ const entries = [
   },
 ]
 export default function DashboardLayout() {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
   const [dark, setDark] = useState(() => {
     try {
       return localStorage.getItem('football-ui-theme') === 'dark'
@@ -101,6 +111,17 @@ export default function DashboardLayout() {
             <strong>Quản trị dữ liệu</strong>
           </span>
           <div className="topbar-actions">
+            <span>{user?.username}</span>
+            <Link to="/account">Tài khoản</Link>
+            <button
+              className="icon-button"
+              onClick={async () => {
+                await logout()
+                navigate('/login')
+              }}
+            >
+              Đăng xuất
+            </button>
             <span className="preview-label">Football Data Workspace</span>
             <button
               className="icon-button"
