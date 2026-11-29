@@ -50,6 +50,7 @@ import type { Match, Prediction, Standing, Statistic, Status } from './types'
 import { useAnalysisSpeech, type SpeechRate } from './useAnalysisSpeech'
 import { useAuth } from '../auth/Auth'
 import { useNavigate } from 'react-router-dom'
+import GlobalChat from '../chat/GlobalChat'
 import './customer.css'
 
 const PlayingStyleRadarView = lazy(() => import('./PlayingStyleRadar'))
@@ -230,6 +231,7 @@ export function CustomerLayout() {
           Trận đấu từ hệ thống · Nội dung phân tích đang dùng dữ liệu mẫu
         </span>
       </footer>
+      {user && <GlobalChat userId={user.id} />}
     </div>
   )
 }

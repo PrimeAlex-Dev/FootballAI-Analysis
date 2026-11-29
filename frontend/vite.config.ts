@@ -15,7 +15,8 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     server: {
       proxy: {
-        '/api': { target, changeOrigin: true },
+        '/api/chat/ws': { target, ws: true, changeOrigin: false },
+        '/api': { target, changeOrigin: true, ws: true },
         '/actuator/health': { target, changeOrigin: true },
       },
     },

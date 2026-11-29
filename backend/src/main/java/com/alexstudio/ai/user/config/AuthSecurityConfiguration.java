@@ -91,15 +91,16 @@ public class AuthSecurityConfiguration {
             throws Exception {
         http.csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(
-                        auth -> auth.requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register")
-                                .permitAll().requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
-                                .requestMatchers("/api/auth/**", "/api/public/**").authenticated()
-                                .requestMatchers(HttpMethod.GET, "/api/competition-seasons").authenticated()
-                                .requestMatchers("/api/admin/**", "/api/matches/**", "/api/teams/**",
-                                        "/api/competitions/**", "/api/seasons/**", "/api/competition-seasons/**",
-                                        "/api/standings/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
-                                .hasRole("ADMIN").anyRequest().denyAll())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/chat/ws").permitAll().requestMatchers("/api/chat/**")
+                        .authenticated().requestMatchers("/api/auth/**", "/api/public/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/competition-seasons").authenticated()
+                        .requestMatchers("/api/admin/**", "/api/matches/**", "/api/teams/**", "/api/competitions/**",
+                                "/api/seasons/**", "/api/competition-seasons/**", "/api/standings/**",
+                                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
+                        .hasRole("ADMIN").anyRequest().denyAll())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)));
         return http.build();
     }
