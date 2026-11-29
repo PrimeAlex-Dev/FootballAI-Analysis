@@ -26,9 +26,3 @@ input:focus-visible {
   outline: 2px solid #65ad19;
   outline-offset: 4px;
 }
-.welcome {
-  padding: 48px;
-}
-.welcome a {
-  text-decoration: underline;
-}

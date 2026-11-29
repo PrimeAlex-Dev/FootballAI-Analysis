@@ -9,7 +9,8 @@ import {
 import UsersPage from './auth/UsersPage'
 import AdminStandingsPage from './standing/StandingsPage'
 import TeamsPage from './team/TeamsPage'
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import NotFoundPage from './not-found/NotFoundPage'
 import TemplateUi from './template-ui/TemplateUi'
 import DashboardLayout, { DashboardHome } from './dashboard/DashboardLayout'
 import CompetitionsPage from './competition/CompetitionsPage'
@@ -62,15 +63,7 @@ export default function App() {
               />
             </Route>
           </Route>
-          <Route
-            path="*"
-            element={
-              <main className="welcome">
-                <h1>Không tìm thấy trang</h1>
-                <Link to="/dashboard">Về dashboard</Link>
-              </main>
-            }
-          />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>
