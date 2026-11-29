@@ -24,8 +24,7 @@
   font: inherit;
 }
 .users-filters button,
-.users-actions button,
-.users-pagination button {
+.users-actions button {
   min-height: 40px;
   padding: 8px 12px;
   border: 1px solid #cbd5c8;
@@ -48,16 +47,11 @@
   padding: 14px;
   border-bottom: 1px solid #dce5d8;
 }
-.users-actions,
-.users-pagination {
+.users-actions {
   display: flex;
   gap: 8px;
   align-items: center;
   flex-wrap: wrap;
-}
-.users-pagination {
-  justify-content: flex-end;
-  margin-top: 18px;
 }
 .users-overlay {
   position: fixed;

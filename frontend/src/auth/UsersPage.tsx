@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { request, query, errorMessage, type Page } from '../shared/api'
 import { useAuth, type User } from './Auth'
 import { passwordRuleMessage, validNewPassword } from './passwordRule'
+import { Pagination } from '../shared/ui'
 import './users.css'
 
 type Role = User['role']
@@ -287,40 +288,18 @@ export default function UsersPage() {
         ) : (
           <p>Chưa có người dùng phù hợp.</p>
         )}
-        {records && (
-          <div className="users-pagination">
-            <span>
-              {records.page.totalElements} tài khoản · Trang {page + 1}/
-              {Math.max(1, records.page.totalPages)}
-            </span>
-            <label>
-              Số dòng{' '}
-              <select
-                value={size}
-                onChange={(event) => {
-                  setSize(Number(event.target.value))
-                  setPage(0)
-                }}
-              >
-                <option>10</option>
-                <option>20</option>
-                <option>50</option>
-              </select>
-            </label>
-            <button
-              disabled={page === 0}
-              onClick={() => setPage((value) => value - 1)}
-            >
-              Trước
-            </button>
-            <button
-              disabled={page + 1 >= records.page.totalPages}
-              onClick={() => setPage((value) => value + 1)}
-            >
-              Sau
-            </button>
-          </div>
-        )}
+        <Pagination
+          page={page}
+          size={size}
+          total={records?.page.totalElements ?? 0}
+          pages={records?.page.totalPages ?? 0}
+          disabled={loading || !!error}
+          changeSize={(value) => {
+            setSize(Number(value))
+            setPage(0)
+          }}
+          go={setPage}
+        />
       </section>
       {editing && (
         <div

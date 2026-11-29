@@ -8,6 +8,7 @@ import {
   ChevronRight,
   CircleDot,
   Moon,
+  LogOut,
   Pause,
   Play,
   Search,
@@ -15,6 +16,7 @@ import {
   Square,
   Sun,
   Trophy,
+  UserRound,
   Volume2,
   X,
 } from 'lucide-react'
@@ -181,20 +183,30 @@ export function CustomerLayout() {
               <CircleDot size={24} />
             </span>
             <span>
-              Football <b>AI</b>
+              <span className="customer-brand-name">Football </span>
+              <b>AI</b>
             </span>
           </Link>
           <div className="customer-header-right">
             <span className="header-note">{user?.username}</span>
-            <Link to="/account">Tài khoản</Link>
+            <Link
+              className="customer-header-account"
+              to="/account"
+              aria-label="Tài khoản"
+            >
+              <UserRound size={19} />
+              <span>Tài khoản</span>
+            </Link>
             <button
-              className="icon-button"
+              className="icon-button customer-header-logout"
+              aria-label="Đăng xuất"
               onClick={async () => {
                 await logout()
                 navigate('/login')
               }}
             >
-              Đăng xuất
+              <LogOut size={19} />
+              <span className="customer-header-action-text">Đăng xuất</span>
             </button>
             <span className="header-note">
               Dữ liệu bóng đá · Góc nhìn rõ hơn

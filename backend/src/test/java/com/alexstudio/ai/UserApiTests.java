@@ -65,6 +65,13 @@ class UserApiTests {
             assertThat(call("PATCH", "/api/admin/users/" + id + "/status", "{\"status\":\"BLOCKED\"}",
                     TestAuth.bearer(port).substring(7)).statusCode()).isEqualTo(200);
             assertThat(call("GET", "/api/auth/me", null, token).statusCode()).isEqualTo(401);
+            HttpResponse<String> blockedLogin = call("POST", "/api/auth/login",
+                    "{\"username\":\"" + name + "\",\"password\":\"Strong123\"}", null);
+            assertThat(blockedLogin.statusCode()).isEqualTo(403);
+            assertThat(JsonPath.<String>read(blockedLogin.body(), "$.detail")).isEqualTo("Account is blocked");
+            assertThat(call("POST", "/api/auth/login",
+                    "{\"username\":\"" + name + "\",\"password\":\"wrong-password\"}", null).statusCode())
+                    .isEqualTo(401);
         } finally {
             call("DELETE", "/api/admin/users/" + id, null, TestAuth.bearer(port).substring(7));
         }

@@ -13,6 +13,8 @@
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
   font:
     14px Inter,
     'Segoe UI',
@@ -94,6 +96,17 @@
   display: flex;
   align-items: center;
   gap: 22px;
+}
+.customer-header-account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.customer-header-right .customer-header-logout {
+  display: flex;
+  gap: 8px;
+  padding: 0 12px;
 }
 .header-note {
   font-size: 12px;
@@ -1367,6 +1380,29 @@
   }
 }
 @media (max-width: 640px) {
+  .customer input,
+  .customer select,
+  .customer textarea {
+    font-size: 16px;
+  }
+  .customer-brand-name,
+  .customer-header-account span,
+  .customer-header-action-text {
+    display: none;
+  }
+  .customer-header-account {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+  }
+  .customer-header-logout {
+    width: 42px;
+    padding: 0;
+    justify-content: center;
+  }
   .customer-header-inner,
   .customer-main,
   .customer-footer {
@@ -1376,6 +1412,9 @@
   .customer-header-inner {
     height: 65px;
     gap: 12px;
+  }
+  .customer-header-right {
+    gap: 8px;
   }
   .customer-brand {
     font-size: 19px;
