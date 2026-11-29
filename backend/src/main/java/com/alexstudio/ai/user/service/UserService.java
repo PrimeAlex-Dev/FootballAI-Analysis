@@ -23,11 +23,14 @@ public class UserService {
     private final UserRepository users;
     private final PasswordEncoder passwords;
     private final EntityManager entityManager;
+    private final RegistrationRateLimitService registrationLimits;
 
-    public UserService(UserRepository users, PasswordEncoder passwords, EntityManager entityManager) {
+    public UserService(UserRepository users, PasswordEncoder passwords, EntityManager entityManager,
+            RegistrationRateLimitService registrationLimits) {
         this.users = users;
         this.passwords = passwords;
         this.entityManager = entityManager;
+        this.registrationLimits = registrationLimits;
     }
 
     public static String username(String value) {
@@ -49,7 +52,8 @@ public class UserService {
     }
 
     @Transactional
-    public UserDtos.UserResponse register(UserDtos.Registration request) {
+    public UserDtos.UserResponse register(UserDtos.Registration request, String ipKey) {
+        registrationLimits.claimSuccess(ipKey);
         return create(request.username(), request.password(), UserRole.CUSTOMER);
     }
 

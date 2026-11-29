@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 import {
   Link,
   Navigate,
@@ -7,7 +8,7 @@ import {
   useLocation,
   useNavigate,
 } from 'react-router-dom'
-import { request, errorMessage } from '../shared/api'
+import { ApiError, request, errorMessage } from '../shared/api'
 import { passwordRuleMessage, validNewPassword } from './passwordRule'
 import './auth.css'
 
@@ -144,8 +145,10 @@ export function RequireAuth({ admin = false }: { admin?: boolean }) {
 export function AuthPage({ register = false }: { register?: boolean }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [rateLimited, setRateLimited] = useState(false)
   const { user, login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -186,7 +189,11 @@ export function AuthPage({ register = false }: { register?: boolean }) {
         )
       }
     } catch (issue) {
-      setError(errorMessage(issue))
+      if (register && issue instanceof ApiError && issue.status === 429) {
+        setRateLimited(true)
+      } else {
+        setError(errorMessage(issue))
+      }
     } finally {
       setBusy(false)
     }
@@ -212,15 +219,26 @@ export function AuthPage({ register = false }: { register?: boolean }) {
         </label>
         <label>
           Mật khẩu
-          <input
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-            minLength={register ? 6 : undefined}
-            maxLength={register ? 12 : undefined}
-            autoComplete={register ? 'new-password' : 'current-password'}
-          />
+          <span className="auth-password-field">
+            <input
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              minLength={register ? 6 : undefined}
+              maxLength={register ? 12 : undefined}
+              autoComplete={register ? 'new-password' : 'current-password'}
+            />
+            <button
+              className="auth-password-toggle"
+              type="button"
+              aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword((current) => !current)}
+            >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          </span>
         </label>
         {register && <p>{passwordRuleMessage}</p>}
         {error && (
@@ -238,7 +256,34 @@ export function AuthPage({ register = false }: { register?: boolean }) {
             <Link to="/register">Tạo tài khoản mới</Link>
           )}
         </p>
+        <a
+          className="auth-support"
+          href="https://www.facebook.com/profile.php?id=61567658972848"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Liên hệ Admin hỗ trợ
+        </a>
       </form>
+      {rateLimited && (
+        <div className="auth-dialog-backdrop">
+          <div
+            className="auth-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="registration-limit-title"
+            aria-describedby="registration-limit-message"
+          >
+            <h2 id="registration-limit-title">Tạm giới hạn đăng ký</h2>
+            <p id="registration-limit-message">
+              Bạn đã bị giới hạn do yêu cầu quá nhiều, vui lòng thử lại sau.
+            </p>
+            <button type="button" onClick={() => setRateLimited(false)}>
+              Đã hiểu
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   )
 }

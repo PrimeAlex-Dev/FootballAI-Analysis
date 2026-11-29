@@ -7,7 +7,16 @@ export interface Page<T> {
     totalPages: number
   }
 }
+export class ApiError extends Error {
+  readonly status: number
+  constructor(message: string, status: number) {
+    super(message)
+    this.status = status
+  }
+}
 const messages: Record<string, string> = {
+  'Registration limit exceeded':
+    'Bạn đã bị giới hạn do yêu cầu quá nhiều, vui lòng thử lại sau.',
   'Invalid username or password': 'Tên đăng nhập hoặc mật khẩu không đúng.',
   'Account is blocked': 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.',
   'Username already exists': 'Tên đăng nhập đã tồn tại.',
@@ -90,12 +99,13 @@ export async function request<T>(
     }
     const problem = await response.json().catch(() => null)
     const detail = problem?.detail as string | undefined
-    throw new Error(
+    throw new ApiError(
       (detail && messages[detail]) ||
         (response.status === 401 ? 'Phiên đăng nhập đã hết hạn.' : '') ||
         (response.status === 403 ? 'Bạn không có quyền truy cập.' : '') ||
         (response.status === 404 ? 'Bản ghi không còn tồn tại.' : detail) ||
         `Yêu cầu thất bại (${response.status}).`,
+      response.status,
     )
   }
   return response.status === 204 ? (undefined as T) : response.json()
