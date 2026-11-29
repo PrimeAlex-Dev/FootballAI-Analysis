@@ -1,0 +1,86 @@
+.users-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 20px;
+}
+.users-filters label,
+.users-dialog label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.users-filters input,
+.users-filters select,
+.users-dialog input,
+.users-dialog select {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #cbd5c8;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.users-filters button,
+.users-actions button,
+.users-pagination button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #cbd5c8;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.users-table-wrap {
+  overflow-x: auto;
+}
+.users-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 760px;
+  text-align: left;
+}
+.users-table th,
+.users-table td {
+  padding: 14px;
+  border-bottom: 1px solid #dce5d8;
+}
+.users-actions,
+.users-pagination {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.users-pagination {
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+.users-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #0008;
+}
+.users-dialog {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 440px);
+  padding: 24px;
+  border-radius: 18px;
+  background: #fff;
+  color: #162019;
+}
+.users-dialog h2 {
+  margin: 0;
+}
+[data-theme='dark'] .users-dialog {
+  background: #1b231e;
+  color: #fff;
+}

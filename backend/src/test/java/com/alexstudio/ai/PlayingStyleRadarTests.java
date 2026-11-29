@@ -117,10 +117,12 @@ class PlayingStyleRadarTests {
 
     private HttpResponse<String> get(long id) throws Exception {
         try (var client = HttpClient.newHttpClient()) {
-            return client.send(HttpRequest
-                    .newBuilder(URI
-                            .create("http://localhost:" + port + "/api/public/matches/" + id + "/playing-style-radar"))
-                    .GET().build(), HttpResponse.BodyHandlers.ofString());
+            return client.send(
+                    HttpRequest
+                            .newBuilder(URI.create(
+                                    "http://localhost:" + port + "/api/public/matches/" + id + "/playing-style-radar"))
+                            .header("Authorization", TestAuth.bearer(port)).GET().build(),
+                    HttpResponse.BodyHandlers.ofString());
         }
     }
 }

@@ -8,6 +8,13 @@ export interface Page<T> {
   }
 }
 const messages: Record<string, string> = {
+  'Invalid username or password': 'Tên đăng nhập hoặc mật khẩu không đúng.',
+  'Username already exists': 'Tên đăng nhập đã tồn tại.',
+  'Current password is incorrect': 'Mật khẩu hiện tại không đúng.',
+  'Cannot remove an active admin account':
+    'Không thể xóa hoặc chặn tài khoản Admin đang hoạt động.',
+  'Password must contain 6 to 12 characters, including a letter and a digit':
+    'Mật khẩu phải có 6–12 ký tự, gồm ít nhất một chữ cái và một chữ số.',
   'Match analysis not found': 'Trận đấu chưa có nhận định.',
   'Match analysis already exists':
     'Trận đấu đã có nhận định. Vui lòng tải lại để chỉnh sửa.',
@@ -57,9 +64,14 @@ export async function request<T>(
 ): Promise<T> {
   let response: Response
   try {
+    const token = sessionStorage.getItem('football-auth-token')
     response = await fetch(`/api${path}`, {
       ...options,
-      headers: { 'Content-Type': 'application/json', ...options.headers },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers,
+      },
     })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError')
@@ -67,10 +79,20 @@ export async function request<T>(
     throw new Error('Không thể kết nối máy chủ. Vui lòng thử lại.')
   }
   if (!response.ok) {
+    if (
+      response.status === 401 &&
+      !['/auth/login', '/auth/register'].includes(path)
+    ) {
+      sessionStorage.removeItem('football-auth-token')
+      sessionStorage.removeItem('football-auth-expires-at')
+      window.dispatchEvent(new Event('football-auth-expired'))
+    }
     const problem = await response.json().catch(() => null)
     const detail = problem?.detail as string | undefined
     throw new Error(
       (detail && messages[detail]) ||
+        (response.status === 401 ? 'Phiên đăng nhập đã hết hạn.' : '') ||
+        (response.status === 403 ? 'Bạn không có quyền truy cập.' : '') ||
         (response.status === 404 ? 'Bản ghi không còn tồn tại.' : detail) ||
         `Yêu cầu thất bại (${response.status}).`,
     )

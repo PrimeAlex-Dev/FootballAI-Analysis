@@ -68,7 +68,7 @@ class UniqueNameApiTests {
             throws Exception {
         var builder = HttpRequest
                 .newBuilder(URI.create("http://localhost:" + port + "/api/" + table + (id == null ? "" : "/" + id)))
-                .timeout(java.time.Duration.ofSeconds(10));
+                .timeout(java.time.Duration.ofSeconds(10)).header("Authorization", TestAuth.bearer(port));
         if (name == null)
             builder.method(method, HttpRequest.BodyPublishers.noBody());
         else

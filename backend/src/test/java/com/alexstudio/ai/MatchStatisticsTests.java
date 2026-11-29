@@ -119,7 +119,7 @@ class MatchStatisticsTests {
     }
     private HttpResponse<String> call(String method, String path, String body) throws Exception {
         HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
-                .header("Content-Type", "application/json");
+                .header("Content-Type", "application/json").header("Authorization", TestAuth.bearer(port));
         builder.method(method,
                 body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body));
         return HttpClient.newHttpClient().send(builder.build(), HttpResponse.BodyHandlers.ofString());

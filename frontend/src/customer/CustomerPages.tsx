@@ -46,6 +46,8 @@ import {
 import type { FormResult, MatchFilters } from './service'
 import type { Match, Prediction, Standing, Statistic, Status } from './types'
 import { useAnalysisSpeech, type SpeechRate } from './useAnalysisSpeech'
+import { useAuth } from '../auth/Auth'
+import { useNavigate } from 'react-router-dom'
 import './customer.css'
 
 const PlayingStyleRadarView = lazy(() => import('./PlayingStyleRadar'))
@@ -153,6 +155,8 @@ function Empty({ title, text }: { title: string; text: string }) {
   )
 }
 export function CustomerLayout() {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
   const [dark, setDark] = useState(() => {
     try {
       return localStorage.getItem('football-customer-theme') !== 'light'
@@ -181,6 +185,17 @@ export function CustomerLayout() {
             </span>
           </Link>
           <div className="customer-header-right">
+            <span className="header-note">{user?.username}</span>
+            <Link to="/account">Tài khoản</Link>
+            <button
+              className="icon-button"
+              onClick={async () => {
+                await logout()
+                navigate('/login')
+              }}
+            >
+              Đăng xuất
+            </button>
             <span className="header-note">
               Dữ liệu bóng đá · Góc nhìn rõ hơn
             </span>

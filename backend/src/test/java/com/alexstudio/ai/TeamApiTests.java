@@ -145,7 +145,7 @@ class TeamApiTests {
     }
     private HttpResponse<String> request(String method, String path, String body) throws Exception {
         var builder = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
-                .timeout(Duration.ofSeconds(10));
+                .timeout(Duration.ofSeconds(10)).header("Authorization", TestAuth.bearer(port));
         if (body == null)
             builder.method(method, HttpRequest.BodyPublishers.noBody());
         else

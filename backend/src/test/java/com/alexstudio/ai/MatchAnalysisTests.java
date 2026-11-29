@@ -139,6 +139,7 @@ class MatchAnalysisTests {
 
     private HttpResponse<String> call(HttpClient client, String method, String url, String body) throws Exception {
         var request = HttpRequest.newBuilder(URI.create(url)).header("Content-Type", "application/json")
+                .header("Authorization", TestAuth.bearer(port))
                 .method(method,
                         body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body))
                 .build();
