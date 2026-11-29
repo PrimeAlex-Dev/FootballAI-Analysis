@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import com.alexstudio.ai.user.dto.UserDtos;
+import com.alexstudio.ai.user.config.RegistrationRateLimitFilter;
 import com.alexstudio.ai.user.entity.UserAccount;
 import com.alexstudio.ai.user.service.UserService;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.core.Authentication;
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -38,8 +40,10 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public UserDtos.UserResponse register(@Valid @RequestBody UserDtos.Registration request) {
-        return service.register(request);
+    public UserDtos.UserResponse register(@Valid @RequestBody UserDtos.Registration request,
+            HttpServletRequest servletRequest) {
+        return service.register(request,
+                (String) servletRequest.getAttribute(RegistrationRateLimitFilter.IP_KEY_ATTRIBUTE));
     }
 
     @PostMapping("/login")

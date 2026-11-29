@@ -45,6 +45,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-football_ai}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env or the process environment}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env or the process environment}
+      REGISTRATION_TRUST_PROXY_HEADER: 'true'
       BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME:-}
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
     ports:

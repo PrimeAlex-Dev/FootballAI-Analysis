@@ -4,6 +4,7 @@ import com.alexstudio.ai.common.exception.BusinessException;
 import com.alexstudio.ai.user.entity.UserAccount;
 import com.alexstudio.ai.user.entity.UserRole;
 import com.alexstudio.ai.user.repository.UserRepository;
+import com.alexstudio.ai.user.service.RegistrationRateLimitService;
 import com.alexstudio.ai.user.service.UserService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
@@ -19,7 +20,8 @@ class UserPasswordRulesTests {
     void acceptsSixToTwelveCharactersWithLetterAndDigitAndKeepsBcrypt() {
         UserRepository users = mock(UserRepository.class);
         when(users.saveAndFlush(any(UserAccount.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        UserService service = new UserService(users, new BCryptPasswordEncoder(), mock(EntityManager.class));
+        UserService service = new UserService(users, new BCryptPasswordEncoder(), mock(EntityManager.class),
+                mock(RegistrationRateLimitService.class));
         for (String password : new String[]{"abc123", "ABC123", "abc123!", "Abc123456789"}) {
             service.create("sample", password, UserRole.CUSTOMER);
         }
