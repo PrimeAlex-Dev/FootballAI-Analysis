@@ -150,7 +150,7 @@ export default function UsersPage() {
     <>
       <div className="page-heading">
         <div>
-          <span className="eyebrow">FOOTBALL DATA / MANAGEMENT</span>
+          <span className="eyebrow">ODDAI / MANAGEMENT</span>
           <h1>
             Người dùng<span className="heading-dot">.</span>
           </h1>

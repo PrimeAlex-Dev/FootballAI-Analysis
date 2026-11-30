@@ -580,3 +580,11 @@
   align-items: center;
   gap: 8px;
 }
+.admin .brand-mark {
+  background: transparent;
+  border-radius: 10px;
+}
+.admin .brand-mark img {
+  display: block;
+  border-radius: 10px;
+}

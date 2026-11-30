@@ -52,6 +52,7 @@ import { useAuth } from '../auth/Auth'
 import { useNavigate } from 'react-router-dom'
 import GlobalChat from '../chat/GlobalChat'
 import './customer.css'
+import '../shrine/shrine.css'
 
 const PlayingStyleRadarView = lazy(() => import('./PlayingStyleRadar'))
 
@@ -181,11 +182,10 @@ export function CustomerLayout() {
         <div className="customer-header-inner">
           <Link className="customer-brand" to="/matches">
             <span className="brand-ball">
-              <CircleDot size={24} />
+              <img src="/brand-mark.svg" alt="" width="36" height="36" />
             </span>
-            <span>
-              <span className="customer-brand-name">Football </span>
-              <b>AI</b>
+            <span className="customer-brand-name">
+              Odd<b>AI</b>
             </span>
           </Link>
           <div className="customer-header-right">
@@ -210,7 +210,7 @@ export function CustomerLayout() {
               <span className="customer-header-action-text">Đăng xuất</span>
             </button>
             <span className="header-note">
-              Dữ liệu bóng đá · Góc nhìn rõ hơn
+              Nhận định bóng đá bằng AI – Hiểu sâu từng trận đấu
             </span>
             <button
               className="icon-button"
@@ -226,7 +226,7 @@ export function CustomerLayout() {
         <Outlet />
       </main>
       <footer className="customer-footer">
-        <span>Football AI</span>
+        <span>OddAI</span>
         <span>
           Trận đấu từ hệ thống · Nội dung phân tích đang dùng dữ liệu mẫu
         </span>
@@ -315,6 +315,15 @@ export function MatchOverviewPage() {
           </small>
         </div>
       </section>
+      <aside className="shrine-entry" aria-label="Miếu Tài Lộc OddAI">
+        <div>
+          <strong>Miếu Tài Lộc OddAI</strong>
+          <span>Ghé miếu cầu may, xin một quẻ vui và tùy tâm góp lộc.</span>
+        </div>
+        <Link to="/mieu-tai-loc">
+          Ghé miếu <ArrowRight size={15} aria-hidden="true" />
+        </Link>
+      </aside>
       <section className="customer-panel filters" aria-label="Bộ lọc trận đấu">
         <div className="search-wrap">
           <Search size={19} />

@@ -201,7 +201,10 @@ export function AuthPage({ register = false }: { register?: boolean }) {
   return (
     <main className="auth-page">
       <form className="auth-card" onSubmit={submit}>
-        <span className="auth-eyebrow">FOOTBALL AI</span>
+        <span className="auth-eyebrow">
+          <img src="/brand-mark.svg" alt="" width="30" height="30" />
+          OddAI
+        </span>
         <h1>{register ? 'Đăng ký' : 'Đăng nhập'}</h1>
         {!register && location.state?.registered && (
           <p>Tạo tài khoản thành công. Hãy đăng nhập.</p>
@@ -321,7 +324,10 @@ export function AccountPage() {
   return (
     <main className="auth-page">
       <form className="auth-card" onSubmit={submit}>
-        <span className="auth-eyebrow">FOOTBALL AI</span>
+        <span className="auth-eyebrow">
+          <img src="/brand-mark.svg" alt="" width="30" height="30" />
+          OddAI
+        </span>
         <h1>Tài khoản</h1>
         <p>{user?.username}</p>
         <label>

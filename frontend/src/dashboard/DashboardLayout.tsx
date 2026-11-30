@@ -74,9 +74,9 @@ export default function DashboardLayout() {
       <aside className="sidebar">
         <Link to="/dashboard" className="brand">
           <span className="brand-mark">
-            <Trophy size={21} />
+            <img src="/brand-mark.svg" alt="" width="34" height="34" />
           </span>
-          Football AI
+          OddAI
         </Link>
         <span className="sidebar-caption">QUẢN LÝ DỮ LIỆU</span>
         <nav aria-label="Điều hướng quản trị">
@@ -94,7 +94,7 @@ export default function DashboardLayout() {
         <div className="sidebar-bottom">
           <div className="workspace-note">
             <Layers size={22} />
-            <strong>Football Data Foundation</strong>
+            <strong>Nền tảng dữ liệu OddAI</strong>
             <p>
               Dữ liệu có cấu trúc.
               <br />
@@ -107,7 +107,7 @@ export default function DashboardLayout() {
       <main>
         <header className="topbar">
           <span className="breadcrumb">
-            Football AI <span>/</span>
+            OddAI <span>/</span>
             <strong>Quản trị dữ liệu</strong>
           </span>
           <div className="topbar-actions">
@@ -122,7 +122,7 @@ export default function DashboardLayout() {
             >
               Đăng xuất
             </button>
-            <span className="preview-label">Football Data Workspace</span>
+            <span className="preview-label">Không gian dữ liệu OddAI</span>
             <button
               className="icon-button"
               aria-label={
@@ -160,7 +160,7 @@ export function DashboardHome() {
     <>
       <div className="page-heading">
         <div>
-          <span className="eyebrow">FOOTBALL DATA / WORKSPACE</span>
+          <span className="eyebrow">ODDAI / DATA WORKSPACE</span>
           <h1>
             Không gian quản trị<span className="heading-dot">.</span>
           </h1>

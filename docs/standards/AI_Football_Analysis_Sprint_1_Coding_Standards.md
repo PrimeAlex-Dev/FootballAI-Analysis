@@ -1,4 +1,4 @@
-# AI Football Analysis — Sprint 1 Coding Standards & Conventions
+# OddAI — Sprint 1 Coding Standards & Conventions
 
 > **Phiên bản:** 1.0  
 > **Phạm vi:** Toàn bộ source code Sprint 1 — Backend, Frontend, Database Migration, Tests, Scripts và CI/CD.  

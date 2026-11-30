@@ -1,4 +1,6 @@
-# Customer UI
+# OddAI — Customer UI
+
+Tên hiển thị chính thức của ứng dụng là OddAI. Header và favicon dùng biểu tượng tại `frontend/public/brand-mark.svg`; footer hiển thị tên OddAI. Tên và khóa kỹ thuật cũ được giữ nguyên để không ảnh hưởng xác thực và dữ liệu.
 
 Tab Nhận định AI của trận thật gọi [Match Analysis API](match-analysis-api.md), chỉ hiển thị bản `PUBLISHED` dưới dạng văn bản thuần giữ xuống dòng. Bản nháp hoặc chưa có nhận định hiển thị trạng thái thiếu dữ liệu.
 

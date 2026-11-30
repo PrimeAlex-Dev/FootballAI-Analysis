@@ -12,6 +12,7 @@ import TeamsPage from './team/TeamsPage'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import NotFoundPage from './not-found/NotFoundPage'
 import TemplateUi from './template-ui/TemplateUi'
+import ShrinePage from './shrine/ShrinePage'
 import DashboardLayout, { DashboardHome } from './dashboard/DashboardLayout'
 import CompetitionsPage from './competition/CompetitionsPage'
 import SeasonsPage from './season/SeasonsPage'
@@ -37,6 +38,7 @@ export default function App() {
           <Route element={<RequireAuth />}>
             <Route path="/account" element={<AccountPage />} />
             <Route element={<CustomerLayout />}>
+              <Route path="/mieu-tai-loc" element={<ShrinePage />} />
               <Route path="/matches" element={<MatchOverviewPage />} />
               <Route path="/matches/:matchId" element={<MatchDetailLayout />}>
                 <Route index element={<DetailIndex />} />

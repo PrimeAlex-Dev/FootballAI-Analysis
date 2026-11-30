@@ -155,7 +155,7 @@ export function PageHeading({
   return (
     <div className="page-heading">
       <div>
-        <span className="eyebrow">FOOTBALL DATA / MANAGEMENT</span>
+        <span className="eyebrow">ODDAI / MANAGEMENT</span>
         <h1>
           {title}
           <span className="heading-dot">.</span>
