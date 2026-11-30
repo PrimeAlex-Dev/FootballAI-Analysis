@@ -240,10 +240,31 @@ export function MatchOverviewPage() {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [competitionId, setCompetitionId] = useState<number | null>(null)
+  const [catalogRetry, setCatalogRetry] = useState(0)
   const [status, setStatus] = useState<Status | null>(null)
   const [shown, setShown] = useState(4)
   const [collapsed, setCollapsed] = useState<number[]>([])
-  const catalog = useAsync(getCompetitionSeasons, [])
+  const catalog = useAsync(
+    () => getCompetitionSeasons(date),
+    [date, catalogRetry],
+  )
+  const selectedCompetitionId =
+    catalog.data?.some((item) => item.id === competitionId) === true
+      ? competitionId
+      : null
+  useEffect(() => {
+    if (
+      catalog.data &&
+      competitionId !== null &&
+      selectedCompetitionId === null
+    ) {
+      queueMicrotask(() =>
+        setCompetitionId((current) =>
+          current === competitionId ? null : current,
+        ),
+      )
+    }
+  }, [catalog.data, competitionId, selectedCompetitionId])
   useEffect(() => {
     const timeout = setTimeout(() => setSearch(searchInput), 280)
     return () => clearTimeout(timeout)
@@ -256,12 +277,12 @@ export function MatchOverviewPage() {
   const filters: MatchFilters = {
     date,
     search,
-    competitionSeasonId: competitionId,
+    competitionSeasonId: selectedCompetitionId,
     status,
   }
   const result = useAsync(
     () => getMatches(filters),
-    [date, search, competitionId, status],
+    [date, search, selectedCompetitionId, status],
   )
   const visible = result.data?.slice(0, shown) ?? []
   const groups = Array.from(
@@ -374,16 +395,28 @@ export function MatchOverviewPage() {
           <span className="filter-label">GIẢI ĐẤU</span>
           <div className="chip-scroll">
             <button
-              className={`filter-chip ${competitionId === null ? 'active' : ''}`}
+              className={`filter-chip ${selectedCompetitionId === null ? 'active' : ''}`}
               onClick={() => changeFilters(() => setCompetitionId(null))}
             >
               Tất cả giải đấu
             </button>
+            {catalog.loading && <span>Đang tải giải đấu...</span>}
+            {catalog.error && (
+              <button
+                className="filter-chip"
+                onClick={() => setCatalogRetry((value) => value + 1)}
+              >
+                Không tải được giải đấu · Thử lại
+              </button>
+            )}
+            {catalog.data?.length === 0 && (
+              <span>Ngày này chưa có trận công khai.</span>
+            )}
             {catalog.data?.map((link) => {
               return (
                 <button
                   key={link.id}
-                  className={`filter-chip ${competitionId === link.id ? 'active' : ''}`}
+                  className={`filter-chip ${selectedCompetitionId === link.id ? 'active' : ''}`}
                   onClick={() => changeFilters(() => setCompetitionId(link.id))}
                 >
                   {link.displayName}
