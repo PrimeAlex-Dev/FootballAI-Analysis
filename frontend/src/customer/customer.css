@@ -1084,6 +1084,22 @@
   gap: 7px;
   color: var(--muted);
 }
+.analysis-speech-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.analysis-speech-progress input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--primary);
+}
+.analysis-speech-progress span {
+  white-space: nowrap;
+}
 .analysis-speech-status {
   margin: 0 0 8px;
   color: var(--muted);
@@ -1099,6 +1115,12 @@
   line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.ai-text-card .analysis-text.prediction-highlight {
+  flex: 0 1 auto;
+  align-self: flex-start;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 .factor-list {
   padding: 0;

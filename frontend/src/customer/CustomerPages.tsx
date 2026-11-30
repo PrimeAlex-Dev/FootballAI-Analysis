@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import {
   Activity,
   ArrowRight,
@@ -719,6 +719,15 @@ function PublishedAnalysis({
   prediction: string
 }) {
   const speech = useAnalysisSpeech(analysis)
+  const [seekDraft, setSeekDraft] = useState<number | null>(null)
+  const committedSeek = useRef<number | null>(null)
+  const selectedChunk = seekDraft ?? speech.currentChunk
+  const commitSeek = (position: number) => {
+    setSeekDraft(null)
+    if (committedSeek.current === position) return
+    committedSeek.current = position
+    if (position !== speech.currentChunk) speech.seek(position)
+  }
   const available = speech.supported && !!speech.voice
   const message = !speech.supported
     ? 'Trình duyệt này không hỗ trợ đọc văn bản.'
@@ -774,6 +783,39 @@ function PublishedAnalysis({
               <option value={1.5}>1.5×</option>
             </select>
           </label>
+        </div>
+        <div className="analysis-speech-progress">
+          <label htmlFor="analysis-speech-seek">Vị trí đọc</label>
+          <input
+            id="analysis-speech-seek"
+            type="range"
+            min={0}
+            max={speech.chunkCount}
+            value={selectedChunk}
+            disabled={!available || speech.chunkCount === 0}
+            aria-valuetext={
+              selectedChunk === speech.chunkCount
+                ? `Đã đọc hết ${speech.chunkCount} đoạn`
+                : `Đoạn ${selectedChunk + 1} trên ${speech.chunkCount}`
+            }
+            onChange={(event) => {
+              committedSeek.current = null
+              setSeekDraft(Number(event.target.value))
+            }}
+            onPointerUp={(event) =>
+              commitSeek(Number(event.currentTarget.value))
+            }
+            onKeyUp={(event) => commitSeek(Number(event.currentTarget.value))}
+            onBlur={(event) => commitSeek(Number(event.currentTarget.value))}
+            onPointerCancel={() => setSeekDraft(null)}
+          />
+          <span>
+            {speech.chunkCount === 0
+              ? 'Chưa có nội dung đọc'
+              : selectedChunk === speech.chunkCount
+                ? `Đã đọc hết ${speech.chunkCount} đoạn`
+                : `Đoạn ${selectedChunk + 1}/${speech.chunkCount}`}
+          </span>
         </div>
         <p className="analysis-speech-status" role="status" aria-live="polite">
           {message ||

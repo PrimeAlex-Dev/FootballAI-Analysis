@@ -394,6 +394,7 @@ export default function MatchesPage() {
       )}
       {promptMatch && (
         <MatchPromptDialog
+          key={promptMatch.id}
           match={promptMatch}
           onClose={() => setPromptMatch(null)}
         />

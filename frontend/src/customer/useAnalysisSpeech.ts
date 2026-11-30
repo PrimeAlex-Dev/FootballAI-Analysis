@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 type SpeechStatus = 'idle' | 'playing' | 'paused' | 'stopped' | 'finished'
 export type SpeechRate = 1 | 1.25 | 1.5
@@ -55,6 +55,8 @@ export function useAnalysisSpeech(content: string) {
   const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null)
   const [voiceLoading, setVoiceLoading] = useState(true)
   const [error, setError] = useState('')
+  const [currentChunk, setCurrentChunk] = useState(0)
+  const parts = useMemo(() => splitForSpeech(content), [content])
   const session = useRef(0)
   const chunks = useRef<string[]>([])
   const index = useRef(0)
@@ -116,6 +118,7 @@ export function useAnalysisSpeech(content: string) {
     utterance.onend = () => {
       if (token !== session.current) return
       index.current += 1
+      setCurrentChunk(index.current)
       speakNext(token)
     }
     utterance.onerror = (event) => {
@@ -128,9 +131,8 @@ export function useAnalysisSpeech(content: string) {
     window.speechSynthesis.speak(utterance)
   }, [])
 
-  function play() {
+  function startAt(position: number) {
     if (!supported || !voice) return
-    const parts = splitForSpeech(content)
     if (!parts.length) return
     session.current += 1
     window.speechSynthesis.cancel()
@@ -138,10 +140,23 @@ export function useAnalysisSpeech(content: string) {
     selectedVoice.current = voice
     selectedRate.current = rate
     chunks.current = parts
-    index.current = 0
+    index.current = Math.max(0, Math.min(position, parts.length))
+    setCurrentChunk(index.current)
     setError('')
+    if (index.current === parts.length) {
+      setStatus('finished')
+      return
+    }
     setStatus('playing')
     speakNext(session.current)
+  }
+
+  function play() {
+    startAt(0)
+  }
+
+  function seek(position: number) {
+    startAt(position)
   }
 
   function pause() {
@@ -168,7 +183,10 @@ export function useAnalysisSpeech(content: string) {
     voice,
     supported,
     error,
+    currentChunk,
+    chunkCount: parts.length,
     play,
+    seek,
     pause,
     resume,
     stop,

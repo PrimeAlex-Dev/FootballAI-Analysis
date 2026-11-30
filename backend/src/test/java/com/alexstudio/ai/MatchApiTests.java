@@ -281,6 +281,15 @@ class MatchApiTests {
             assertThat(read(exported, "$.homeMatchesWithStatistics")).isEqualTo(1);
             assertThat(read(exported, "$.awayMatchesWithStatistics")).isEqualTo(1);
             String prompt = JsonPath.read(exported.body(), "$.prompt");
+            assertThat(prompt).startsWith("# OddAI — MASTER PROMPT V2.0");
+            assertThat(prompt).contains("# 10. QUY TẮC VIẾT BÀI NHẬN ĐỊNH — BẮT BUỘC",
+                    "# DỮ LIỆU TRẬN ĐẤU TỪ HỆ THỐNG OddAI", "# ODDS THỦ CÔNG — NẾU CÓ",
+                    "BẮT ĐẦU NGHIÊN CỨU VÀ VIẾT BÀI NHẬN ĐỊNH CHUYÊN SÂU");
+            assertThat(prompt).doesNotContain("Kết nối dữ liệu từ hệ thống cung cấp vô đây", "MASTER PROMPT V1.0");
+            assertThat(prompt.indexOf("# DỮ LIỆU TRẬN ĐẤU TỪ HỆ THỐNG OddAI"))
+                    .isLessThan(prompt.indexOf("PHẦN 1 — THÔNG TIN TRẬN ĐẤU"));
+            assertThat(prompt.indexOf("PHẦN 5 — TÌNH TRẠNG DỮ LIỆU"))
+                    .isLessThan(prompt.indexOf("# ODDS THỦ CÔNG — NẾU CÓ"));
             assertThat(prompt).contains("PHẦN 1", "PHẦN 5", prefix + " League 2188/2189",
                     prefix + " Away 2–1 " + prefix + " Home", "Thống kê " + prefix + " Away: Sút 0; xG 0.00",
                     "Thống kê " + prefix + " Home: Sút 7; xG 1.25", "Chưa có Match Statistics.",
@@ -309,8 +318,8 @@ class MatchApiTests {
         assertThat(read(response, "$.homeRecentCount")).isEqualTo(0);
         assertThat(read(response, "$.awayRecentCount")).isEqualTo(0);
         String prompt = JsonPath.read(response.body(), "$.prompt");
-        assertThat(prompt).contains("Không có trận đã kết thúc trước trận mục tiêu.",
-                "Không có dữ liệu đối đầu trước trận mục tiêu.", "0/5 trận lịch sử; 0/0 trận có Match Statistics.");
+        assertThat(prompt).contains("Hệ thống OddAI chưa có dữ liệu.", "Không có dữ liệu đối đầu trước trận mục tiêu.",
+                "0/5 trận lịch sử; 0/0 trận có Match Statistics.");
     }
     @Test
     void recentFormKeepsOnlyTenNewestMatches() throws Exception {

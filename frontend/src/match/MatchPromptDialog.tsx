@@ -11,6 +11,7 @@ export default function MatchPromptDialog({
   onClose: () => void
 }) {
   const [data, setData] = useState<MatchAnalysisPrompt | null>(null)
+  const [prompt, setPrompt] = useState('')
   const [error, setError] = useState('')
   const [copyMessage, setCopyMessage] = useState('')
 
@@ -18,7 +19,10 @@ export default function MatchPromptDialog({
     const controller = new AbortController()
     matchApi
       .exportPrompt(match.id, controller.signal)
-      .then(setData)
+      .then((response) => {
+        setData(response)
+        setPrompt(response.prompt)
+      })
       .catch((reason) => {
         if (!controller.signal.aborted) setError(errorMessage(reason))
       })
@@ -28,7 +32,7 @@ export default function MatchPromptDialog({
   async function copy() {
     if (!data) return
     try {
-      await navigator.clipboard.writeText(data.prompt)
+      await navigator.clipboard.writeText(prompt)
       setCopyMessage('Đã sao chép prompt.')
     } catch {
       setCopyMessage('Không thể sao chép. Vui lòng chọn và sao chép văn bản.')
@@ -53,9 +57,12 @@ export default function MatchPromptDialog({
               thống kê.
             </p>
             <textarea
-              readOnly
               aria-label="Nội dung prompt phân tích trận đấu"
-              value={data.prompt}
+              value={prompt}
+              onChange={(event) => {
+                setPrompt(event.target.value)
+                setCopyMessage('')
+              }}
             />
             <div className="dialog-actions">
               <span role="status">{copyMessage}</span>

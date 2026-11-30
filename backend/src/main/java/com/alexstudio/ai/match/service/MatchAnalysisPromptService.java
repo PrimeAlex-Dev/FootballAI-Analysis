@@ -1,6 +1,9 @@
 package com.alexstudio.ai.match.service;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -22,6 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class MatchAnalysisPromptService {
+    private static final String DATA_PLACEHOLDER = "Kết nối dữ liệu từ hệ thống cung cấp vô đây";
+    private static final String MASTER_PROMPT = loadMasterPrompt();
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm, dd/MM/yyyy")
             .withZone(ZoneId.of("Asia/Ho_Chi_Minh"));
     private static final Sort NEWEST = Sort.by(Sort.Direction.DESC, "kickoffTime", "id");
@@ -68,8 +73,24 @@ public class MatchAnalysisPromptService {
         prompt.append("\nPHẦN 5 — TÌNH TRẠNG DỮ LIỆU\n");
         appendCoverage(prompt, target.homeTeamName(), home, stats);
         appendCoverage(prompt, target.awayTeamName(), away, stats);
-        return new MatchAnalysisPromptResponse(prompt.toString(), home.size(), away.size(), countStats(home, stats),
-                countStats(away, stats));
+        return new MatchAnalysisPromptResponse(
+                MASTER_PROMPT.replace(DATA_PLACEHOLDER, prompt.toString().stripTrailing()), home.size(), away.size(),
+                countStats(home, stats), countStats(away, stats));
+    }
+
+    private static String loadMasterPrompt() {
+        try (InputStream input = MatchAnalysisPromptService.class
+                .getResourceAsStream("/prompts/oddai-master-prompt-v2.md")) {
+            if (input == null)
+                throw new IllegalStateException("Missing OddAI master prompt template");
+            String template = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+            int first = template.indexOf(DATA_PLACEHOLDER);
+            if (first < 0 || template.indexOf(DATA_PLACEHOLDER, first + DATA_PLACEHOLDER.length()) >= 0)
+                throw new IllegalStateException("OddAI master prompt must contain exactly one data placeholder");
+            return template;
+        } catch (IOException exception) {
+            throw new IllegalStateException("Cannot read OddAI master prompt template", exception);
+        }
     }
 
     private void appendForm(StringBuilder out, String heading, String teamName, Long teamId,
@@ -77,7 +98,7 @@ public class MatchAnalysisPromptService {
         out.append(heading).append(" — ").append(teamName).append('\n');
         out.append("Dữ liệu hiện có: ").append(history.size()).append("/5 trận\n");
         if (history.isEmpty()) {
-            out.append("Không có trận đã kết thúc trước trận mục tiêu.\n\n");
+            out.append("Hệ thống OddAI chưa có dữ liệu.\n\n");
             return;
         }
         String form = history.stream().map(match -> outcome(match, teamId)).collect(Collectors.joining("-"));
