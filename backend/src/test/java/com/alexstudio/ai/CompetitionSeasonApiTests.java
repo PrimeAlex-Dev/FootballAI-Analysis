@@ -5,6 +5,9 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.UUID;
 
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
@@ -68,6 +71,60 @@ class CompetitionSeasonApiTests {
         } finally {
             assertThat(request("DELETE", "/api/seasons/" + first, null).statusCode()).isEqualTo(204);
             assertThat(request("DELETE", "/api/seasons/" + second, null).statusCode()).isEqualTo(204);
+        }
+    }
+
+    @Test
+    void dateFiltersIncludeOnlySeasonsWithPublicMatches() throws Exception {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        int competitionId = id(request("POST", "/api/competitions",
+                "{\"name\":\"Filter League " + suffix + "\",\"type\":\"LEAGUE\"}"));
+        int firstSeason = id(request("POST", "/api/seasons", "{\"name\":\"2040/2041\"}"));
+        int secondSeason = id(request("POST", "/api/seasons", "{\"name\":\"2041/2042\"}"));
+        int firstLink = id(request("POST", "/api/competition-seasons",
+                "{\"competitionId\":" + competitionId + ",\"seasonId\":" + firstSeason + "}"));
+        int secondLink = id(request("POST", "/api/competition-seasons",
+                "{\"competitionId\":" + competitionId + ",\"seasonId\":" + secondSeason + "}"));
+        int home = id(request("POST", "/api/teams", "{\"name\":\"Filter Home " + suffix + "\",\"type\":\"CLUB\"}"));
+        int away = id(request("POST", "/api/teams", "{\"name\":\"Filter Away " + suffix + "\",\"type\":\"CLUB\"}"));
+        int match = -1;
+        int todayMatch = -1;
+        try {
+            match = id(request("POST", "/api/matches", "{\"competitionSeasonId\":" + firstLink + ",\"homeTeamId\":"
+                    + home + ",\"awayTeamId\":" + away + ",\"kickoffTime\":\"2040-01-01T17:30:00Z\"}"));
+            String filters = "/api/public/competition-seasons/filters?date=";
+            assertThat(request("GET", filters + "2040-01-02", null).body()).contains("\"id\":" + firstLink);
+            assertThat(request("GET", filters + "2040-01-02", null).body()).doesNotContain("\"id\":" + secondLink);
+            assertThat(request("GET", filters + "2040-01-01", null).body()).doesNotContain("\"id\":" + firstLink);
+
+            LocalDate today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+            String todayKickoff = today.atStartOfDay(ZoneId.of("Asia/Ho_Chi_Minh")).plusHours(12).toInstant()
+                    .toString();
+            todayMatch = id(
+                    request("POST", "/api/matches", "{\"competitionSeasonId\":" + secondLink + ",\"homeTeamId\":" + home
+                            + ",\"awayTeamId\":" + away + ",\"kickoffTime\":\"" + todayKickoff + "\"}"));
+            assertThat(request("GET", filters + today, null).body()).contains("\"id\":" + secondLink);
+            assertThat(request("GET", filters + today, null).body()).doesNotContain("\"id\":" + firstLink);
+
+            assertThat(request("PATCH", "/api/matches/" + match + "/visibility", "{\"hidden\":true}").statusCode())
+                    .isEqualTo(200);
+            assertThat(request("GET", filters + "2040-01-02", null).body()).doesNotContain("\"id\":" + firstLink);
+            assertThat(request("PATCH", "/api/matches/" + todayMatch + "/visibility", "{\"hidden\":true}").statusCode())
+                    .isEqualTo(200);
+            assertThat(request("GET", filters + today, null).body()).doesNotContain("\"id\":" + secondLink);
+            assertThat(request("GET", filters + "bad-date", null).statusCode()).isEqualTo(400);
+        } finally {
+            if (match > 0)
+                request("DELETE", "/api/matches/" + match, null);
+            if (todayMatch > 0)
+                request("DELETE", "/api/matches/" + todayMatch, null);
+            request("DELETE", "/api/teams/" + home, null);
+            request("DELETE", "/api/teams/" + away, null);
+            request("DELETE", "/api/competition-seasons/" + firstLink, null);
+            request("DELETE", "/api/competition-seasons/" + secondLink, null);
+            request("DELETE", "/api/seasons/" + firstSeason, null);
+            request("DELETE", "/api/seasons/" + secondSeason, null);
+            request("DELETE", "/api/competitions/" + competitionId, null);
         }
     }
 

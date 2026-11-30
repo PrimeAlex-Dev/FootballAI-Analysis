@@ -11,7 +11,6 @@ import type { Match, PlayingStyleRadar, Prediction, Status } from './types'
 import type { MatchAnalysis } from '../match/api'
 import { matchAnalysisApi, publicMatchApi } from '../match/api'
 import type { Page } from '../shared/api'
-import { competitionSeasonApi } from '../competition-season/api'
 import { publicStandingApi } from '../standing/api'
 import { errorMessage, query, request } from '../shared/api'
 
@@ -51,14 +50,10 @@ function register(match: Match) {
   )
   return match
 }
-export async function getCompetitionSeasons() {
-  const items: { id: number; displayName: string }[] = []
-  for (let page = 0; ; page++) {
-    const result = await competitionSeasonApi.list(query({ page, size: 100 }))
-    items.push(...result.content)
-    if (page + 1 >= result.page.totalPages) return items
-  }
-}
+export const getCompetitionSeasons = (date: string) =>
+  request<{ id: number; displayName: string }[]>(
+    `/public/competition-seasons/filters?date=${date}`,
+  )
 export const dateKey = (iso: string) =>
   new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Ho_Chi_Minh',

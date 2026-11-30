@@ -4,9 +4,13 @@ import com.alexstudio.ai.common.exception.BusinessException;
 import com.alexstudio.ai.competition.service.CompetitionService;
 import com.alexstudio.ai.competitionseason.dto.CompetitionSeasonRequest;
 import com.alexstudio.ai.competitionseason.dto.CompetitionSeasonResponse;
+import com.alexstudio.ai.competitionseason.dto.CompetitionSeasonFilter;
 import com.alexstudio.ai.competitionseason.entity.CompetitionSeason;
 import com.alexstudio.ai.competitionseason.repository.CompetitionSeasonRepository;
 import com.alexstudio.ai.season.service.SeasonService;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -18,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CompetitionSeasonService {
+    private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
     private final CompetitionSeasonRepository repository;
     private final CompetitionService competitions;
     private final SeasonService seasons;
@@ -57,6 +62,12 @@ public class CompetitionSeasonService {
             filter = filter.and((root, query, builder) -> builder.equal(root.get("season").get("id"), seasonId));
         return repository.findAll(filter, PageRequest.of(page, size, Sort.by("id").ascending()))
                 .map(CompetitionSeasonResponse::from);
+    }
+
+    @Transactional(readOnly = true)
+    public List<CompetitionSeasonFilter> customerFilters(LocalDate date) {
+        return repository.filtersWithPublicMatches(date.atStartOfDay(VIETNAM).toInstant(),
+                date.plusDays(1).atStartOfDay(VIETNAM).toInstant());
     }
 
     @Transactional
