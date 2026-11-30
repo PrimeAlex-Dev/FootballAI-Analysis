@@ -51,6 +51,7 @@ import { useAnalysisSpeech, type SpeechRate } from './useAnalysisSpeech'
 import { useAuth } from '../auth/Auth'
 import { useNavigate } from 'react-router-dom'
 import GlobalChat from '../chat/GlobalChat'
+import MatchDisclaimer from './MatchDisclaimer'
 import './customer.css'
 import '../shrine/shrine.css'
 
@@ -570,6 +571,7 @@ export function MatchDetailLayout() {
   ]
   return (
     <div className="detail-page">
+      <MatchDisclaimer key={match.id} />
       <div className="breadcrumb">
         <Link to="/matches">Trận đấu</Link>
         <ChevronRight size={15} />

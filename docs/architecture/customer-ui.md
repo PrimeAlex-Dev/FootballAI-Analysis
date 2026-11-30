@@ -2,6 +2,8 @@
 
 Tên hiển thị chính thức của ứng dụng là OddAI. Header và favicon dùng biểu tượng tại `frontend/public/brand-mark.svg`; footer hiển thị tên OddAI. Tên và khóa kỹ thuật cũ được giữ nguyên để không ảnh hưởng xác thực và dữ liệu.
 
+Route `/` là landing page công khai của OddAI, giới thiệu nền tảng và dẫn tới đăng ký/đăng nhập. Người đã đăng nhập vẫn xem được landing; nút chính dẫn Admin tới `/dashboard`, tài khoản khác tới `/matches`. Minh họa sân bóng và dữ liệu ở landing là SVG/CSS, không phải tỷ số hay nhận định thật. Landing không gọi API nội dung. Các route Customer và Dashboard hiện có vẫn yêu cầu đăng nhập; Dashboard vẫn chỉ dành cho Admin. Chuyển động của landing tắt khi trình duyệt bật `prefers-reduced-motion`.
+
 Tab Nhận định AI của trận thật gọi [Match Analysis API](match-analysis-api.md), chỉ hiển thị bản `PUBLISHED` dưới dạng văn bản thuần giữ xuống dòng. Bản nháp hoặc chưa có nhận định hiển thị trạng thái thiếu dữ liệu.
 
 Customer có thể bấm “Đọc phân tích” để nghe `analysisContent` bằng Web Speech API của trình duyệt, với giọng tiếng Việt khi thiết bị cung cấp. Có phát, tạm dừng, tiếp tục, dừng và tốc độ 1×/1.25×/1.5×. Giọng đọc dừng khi rời tab AI hoặc đổi trận; tính năng không tự phát và không tạo file âm thanh.
@@ -13,6 +15,8 @@ Customer đọc Match và Standing qua `/api/public/matches` và `/api/public/co
 Tab Bảng xếp hạng gọi Standing API theo CompetitionSeason của Match; hiển thị các bảng theo thứ tự nguồn, tô sáng hai đội trong trận và hiện trạng thái chưa có dữ liệu khi thiếu Standing. Xem [Standing API](standing-api.md).
 
 Customer UI tại `/matches`; chi tiết tại `/matches/:matchId` với bốn route con `ai`, `form`, `statistics`, `standings`. Route chi tiết mặc định chuyển đến `ai`. Admin Dashboard vẫn ở `/dashboard`.
+
+Mỗi lần mở chi tiết một Match hợp lệ, Customer thấy dialog “Thông báo & Miễn trừ trách nhiệm” trước nội dung. Checkbox xác nhận mới bật nút xem phân tích. Dialog mở lại khi đổi Match ID; chuyển tab trong cùng trận không mở lại. Không lưu xác nhận trong trình duyệt hay backend. Dialog dùng phần tử `<dialog>` để giữ focus và chặn tương tác nền; Escape không đóng để tránh bỏ qua bước đọc thông báo.
 
 Frontend dùng React Router, Lucide và CSS variables tương thích màu nhận diện `#99FF33`. Customer có theme riêng sáng/tối lưu trong trình duyệt, không thay đổi theme Admin. Bố cục responsive, tab và thanh lọc có thể cuộn ngang trong vùng của chúng ở mobile.
 
