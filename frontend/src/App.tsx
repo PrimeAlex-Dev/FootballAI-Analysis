@@ -1,18 +1,13 @@
 import MatchesPage from './match/MatchesPage'
-import {
-  AccountPage,
-  AuthPage,
-  AuthProvider,
-  RequireAuth,
-  useAuth,
-} from './auth/Auth'
+import { AccountPage, AuthPage, AuthProvider, RequireAuth } from './auth/Auth'
 import UsersPage from './auth/UsersPage'
 import AdminStandingsPage from './standing/StandingsPage'
 import TeamsPage from './team/TeamsPage'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import NotFoundPage from './not-found/NotFoundPage'
 import TemplateUi from './template-ui/TemplateUi'
 import ShrinePage from './shrine/ShrinePage'
+import LandingPage from './landing/LandingPage'
 import DashboardLayout, { DashboardHome } from './dashboard/DashboardLayout'
 import CompetitionsPage from './competition/CompetitionsPage'
 import SeasonsPage from './season/SeasonsPage'
@@ -32,7 +27,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          <Route path="/" element={<HomeRedirect />} />
+          <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<AuthPage />} />
           <Route path="/register" element={<AuthPage register />} />
           <Route element={<RequireAuth />}>
@@ -69,16 +64,5 @@ export default function App() {
         </Routes>
       </AuthProvider>
     </BrowserRouter>
-  )
-}
-
-function HomeRedirect() {
-  const { user, loading } = useAuth()
-  if (loading) return null
-  return (
-    <Navigate
-      to={user?.role === 'ADMIN' ? '/dashboard' : user ? '/matches' : '/login'}
-      replace
-    />
   )
 }
