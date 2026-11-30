@@ -1,4 +1,4 @@
-# AI Football Analysis — Tổng quan ý tưởng & Định hướng Sprint 1
+# OddAI — Tổng quan ý tưởng & Định hướng Sprint 1
 **Project Overview & Sprint 1 Direction — Version 1.0**
 
 > **Trạng thái:** Bản mô tả ý tưởng ban đầu, chưa phải đặc tả nghiệp vụ được duyệt. Entity, sơ đồ, JSON, API và tiêu chí hoàn thành thể hiện định hướng; cần làm rõ trước khi triển khai phần liên quan.
@@ -7,12 +7,12 @@
 
 ## 1. Tổng quan dự án
 
-**AI Football Analysis** là nền tảng cung cấp dữ liệu, thống kê và phân tích chuyên sâu về các trận đấu bóng đá, hướng đến việc hỗ trợ người dùng hiểu rõ hơn về đội bóng, phong độ, lực lượng, chiến thuật và những yếu tố có thể ảnh hưởng đến diễn biến trận đấu.
+**OddAI** là nền tảng cung cấp dữ liệu, thống kê và phân tích chuyên sâu về các trận đấu bóng đá, hướng đến việc hỗ trợ người dùng hiểu rõ hơn về đội bóng, phong độ, lực lượng, chiến thuật và những yếu tố có thể ảnh hưởng đến diễn biến trận đấu.
 
 > **Triết lý cốt lõi của dự án:**  
 > *"AI hỗ trợ phân tích trận đấu, dự đoán thế trận – Quyền quyết định là ở bạn."*
 
-Khác với những hệ thống dự đoán tỷ số đơn thuần, **AI Football Analysis** hướng đến việc xây dựng một chuyên gia phân tích bóng đá dựa trên dữ liệu thực tế, thông tin lịch sử và các yếu tố ảnh hưởng đến trận đấu.
+Khác với những hệ thống dự đoán tỷ số đơn thuần, **OddAI** hướng đến việc xây dựng một chuyên gia phân tích bóng đá dựa trên dữ liệu thực tế, thông tin lịch sử và các yếu tố ảnh hưởng đến trận đấu.
 
 * **Tầm nhìn dài hạn:** Hệ thống dự kiến cung cấp các chức năng như lịch thi đấu, thống kê bóng đá, phân tích chuyên sâu bằng AI, nhận định trước trận, bình chọn cộng đồng và kênh giao lưu giữa người dùng.
 * **Trọng tâm giai đoạn đầu:** Dự án chưa tập trung vào AI hay các chức năng phía khách hàng. Thay vào đó, ưu tiên xây dựng một **nền tảng quản lý dữ liệu bóng đá có cấu trúc, ổn định, dễ mở rộng và có khả năng tái sử dụng lâu dài**. Đây là nền móng dữ liệu phục vụ toàn bộ hệ thống trong những giai đoạn phát triển tiếp theo.
@@ -36,9 +36,9 @@ Dự án từng triển khai một phiên bản ban đầu nhưng không đạt 
 
 ---
 
-## 3. Mục tiêu Sprint 1 — Football Data Foundation
+## 3. Mục tiêu Sprint 1 — Nền tảng dữ liệu OddAI
 
-Sprint 1 tập trung xây dựng **Football Data Management System**, đóng vai trò nền tảng dữ liệu trung tâm cho AI Football Analysis.
+Sprint 1 tập trung xây dựng **Football Data Management System**, đóng vai trò nền tảng dữ liệu trung tâm cho OddAI.
 
 ### Mục tiêu chính
 1. Xây dựng các module quản lý dữ liệu bóng đá theo từng nhóm nghiệp vụ độc lập nhưng có quan hệ chặt chẽ.
@@ -372,7 +372,7 @@ Các quyết định kỹ thuật chi tiết sẽ được làm rõ ở giai đo
 
 ## 15. Định hướng phát triển sau Sprint 1
 
-Sau khi hoàn thành **Football Data Foundation**, hệ thống sẽ tiến tới các giai đoạn tiếp theo:
+Sau khi hoàn thành **nền tảng dữ liệu OddAI**, hệ thống sẽ tiến tới các giai đoạn tiếp theo:
 1. **Giai đoạn AI:** Xây dựng *AI Analysis Engine* tổng hợp dữ liệu thống kê, nghiên cứu thông tin bổ sung từ Internet, phân tích các yếu tố ảnh hưởng và tạo nhận định có căn cứ.
 2. **Giai đoạn khách hàng:** Phát triển giao diện lịch thi đấu, trang chi tiết trận, biểu đồ thống kê, báo cáo AI, bình chọn và chat cộng đồng.
 3. **Giai đoạn tự động hóa mở rộng:** Tiến tới tự động thu thập, đồng bộ và cập nhật dữ liệu theo lịch khi có nguồn dữ liệu và quyền sử dụng phù hợp.
@@ -381,7 +381,7 @@ Sau khi hoàn thành **Football Data Foundation**, hệ thống sẽ tiến tớ
 
 ## 16. Kết luận
 
-Sprint 1 không đặt mục tiêu xây dựng một hệ thống CRUD bóng đá đơn thuần, mà hướng tới một **Football Data Foundation** vững chắc:
+Sprint 1 không đặt mục tiêu xây dựng một hệ thống CRUD bóng đá đơn thuần, mà hướng tới một **nền tảng dữ liệu OddAI** vững chắc:
 * Dữ liệu được tổ chức thành các thực thể có quan hệ chặt chẽ.
 * Lịch sử được lưu trữ và tái sử dụng lâu dài.
 * Thao tác nhập dữ liệu được tự động hóa tối đa thông qua JSON.

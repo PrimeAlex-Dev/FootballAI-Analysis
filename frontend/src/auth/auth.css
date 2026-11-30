@@ -25,10 +25,17 @@
   font-size: 32px;
 }
 .auth-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   color: #3d7e14;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.18em;
+}
+.auth-eyebrow img {
+  display: block;
+  border-radius: 8px;
 }
 .auth-card label {
   display: grid;

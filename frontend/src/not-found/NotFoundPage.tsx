@@ -1,4 +1,4 @@
-import { ArrowLeft, House, CircleDot } from 'lucide-react'
+import { ArrowLeft, House } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/Auth'
 import './not-found.css'
@@ -44,9 +44,9 @@ export default function NotFoundPage() {
       <div className="not-found-shell">
         <Link className="not-found-brand" to={home}>
           <span className="not-found-brand-mark">
-            <CircleDot size={24} />
+            <img src="/brand-mark.svg" alt="" width="38" height="38" />
           </span>
-          Football <strong>AI</strong>
+          Odd<strong>AI</strong>
         </Link>
         <section className="not-found-card" aria-labelledby="not-found-title">
           <span className="not-found-kicker">404 / KHÔNG TÌM THẤY</span>

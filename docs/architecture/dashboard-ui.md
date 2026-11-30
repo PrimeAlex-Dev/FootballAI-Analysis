@@ -1,4 +1,4 @@
-# Dashboard quản trị dữ liệu
+# OddAI — Dashboard quản trị dữ liệu
 
 Trang quản trị Match có thao tác Export Prompt trên từng trận; nội dung và Copy Prompt hiển thị trong dialog. Xem [Match Analysis Prompt API](match-analysis-prompt-api.md).
 

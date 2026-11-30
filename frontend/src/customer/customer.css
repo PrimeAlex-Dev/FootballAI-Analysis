@@ -85,11 +85,13 @@
 .brand-ball {
   width: 36px;
   height: 36px;
-  background: var(--primary);
-  color: var(--primary-text);
   border-radius: 11px;
   display: grid;
   place-items: center;
+}
+.brand-ball img {
+  display: block;
+  border-radius: 11px;
 }
 .customer-header-right {
   margin-left: auto;

@@ -1,4 +1,4 @@
-# AI Football Analysis — Tech Stack
+# OddAI — Tech Stack
 
 ## Kiến trúc
 
