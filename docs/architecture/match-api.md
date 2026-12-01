@@ -20,6 +20,8 @@ Entity có 9 field nghiệp vụ và trạng thái ẩn `is_hidden`: id, competi
 
 CompetitionSeason và hai Team phải tồn tại; hai đội khác nhau. Tạo/sửa kiểm tra qua service công khai của module liên quan. Database dùng FK ON DELETE RESTRICT nên không thể xóa Team/CompetitionSeason đang được Match sử dụng; API hiện có trả 409. Không có cascade xóa lịch sử.
 
+Mỗi cặp Team chỉ có một Match trong một ngày theo `Asia/Ho_Chi_Minh`, không phụ thuộc thứ tự đội nhà/khách, giờ, CompetitionSeason, status hay `is_hidden`. Một đội vẫn có thể gặp đội khác trong cùng ngày. POST và PUT trùng trả 409; PUT loại trừ chính Match đang sửa. Unique expression index ở PostgreSQL chặn cả hai request đồng thời. Dữ liệu trùng có sẵn phải được rà soát và xử lý trước khi áp dụng migration V15; không tự xóa hoặc gộp Match.
+
 ## API
 
 Dùng tiền tố `/api` theo convention hiện tại, không thêm `/api/v1` riêng cho Match.
