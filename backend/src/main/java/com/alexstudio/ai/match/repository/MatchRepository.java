@@ -9,8 +9,16 @@ import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.repository.*;
 public interface MatchRepository extends JpaRepository<Match, Long> {
-    boolean existsByCompetitionSeasonIdAndHomeTeamIdAndAwayTeamIdAndKickoffTime(Long competitionSeasonId,
-            Long homeTeamId, Long awayTeamId, Instant kickoffTime);
+    @Query(value = """
+            select id from matches
+            where ((home_team_id = :firstTeamId and away_team_id = :secondTeamId)
+                or (home_team_id = :secondTeamId and away_team_id = :firstTeamId))
+                and kickoff_time >= :dayStart and kickoff_time < :nextDayStart
+                and id <> :excludedId
+            order by id limit 1
+            """, nativeQuery = true)
+    Long findConflictingMatchId(Long firstTeamId, Long secondTeamId, Instant dayStart, Instant nextDayStart,
+            Long excludedId);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select m from Match m where m.id = :id")
     Optional<Match> findForUpdate(Long id);

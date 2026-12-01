@@ -1,6 +1,8 @@
 package com.alexstudio.ai.match.service;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Locale;
 import java.util.List;
 import com.alexstudio.ai.common.exception.BusinessException;
@@ -17,6 +19,7 @@ import org.springframework.data.web.PagedModel;
 import org.springframework.transaction.annotation.Transactional;
 @Service
 public class MatchService {
+    private static final ZoneId MATCH_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
     private final MatchRepository matches;
     private final TeamService teams;
     private final CompetitionSeasonService competitionSeasons;
@@ -31,6 +34,7 @@ public class MatchService {
     @Transactional
     public MatchResponse create(MatchRequest request) {
         MatchStatus status = validate(request);
+        rejectDuplicate(request, 0L);
         boolean scored = status == MatchStatus.LIVE || status == MatchStatus.FINISHED;
         Match match = MatchMapper.create(request, effectiveStatus(status, request.kickoffTime()),
                 scored ? request.homeScore() : null, scored ? request.awayScore() : null);
@@ -43,6 +47,7 @@ public class MatchService {
         if (request.status() == null)
             throw invalid("Match status is required when updating");
         MatchStatus status = validate(request);
+        rejectDuplicate(request, id);
         boolean scored = status == MatchStatus.LIVE || status == MatchStatus.FINISHED;
         MatchMapper.update(match, request, effectiveStatus(status, request.kickoffTime()),
                 scored ? request.homeScore() : null, scored ? request.awayScore() : null);
@@ -154,6 +159,17 @@ public class MatchService {
     }
     private MatchStatus effectiveStatus(MatchStatus status, Instant kickoff) {
         return status == MatchStatus.SCHEDULED && !kickoff.isAfter(clock.instant()) ? MatchStatus.LIVE : status;
+    }
+    private void rejectDuplicate(MatchRequest request, Long excludedId) {
+        LocalDate matchDate = request.kickoffTime().atZone(MATCH_ZONE).toLocalDate();
+        Instant dayStart = matchDate.atStartOfDay(MATCH_ZONE).toInstant();
+        Instant nextDayStart = matchDate.plusDays(1).atStartOfDay(MATCH_ZONE).toInstant();
+        Long conflictingId = matches.findConflictingMatchId(request.homeTeamId(), request.awayTeamId(), dayStart,
+                nextDayStart, excludedId);
+        if (conflictingId != null) {
+            throw new BusinessException(HttpStatus.CONFLICT,
+                    "Match already exists for these teams on this date (ID: " + conflictingId + ")");
+        }
     }
     private BusinessException invalid(String message) {
         return new BusinessException(HttpStatus.BAD_REQUEST, message);

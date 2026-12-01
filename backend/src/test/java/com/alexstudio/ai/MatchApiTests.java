@@ -72,7 +72,7 @@ class MatchApiTests {
                 .isEqualTo(200);
         assertThat(read(get(match), "$.homeScore")).isEqualTo(0);
         assertThat(read(get(match), "$.status")).isEqualTo("FINISHED");
-        int historical = create(body("FINISHED", NOW.minusSeconds(120), 2, 1));
+        int historical = create(body("FINISHED", NOW.minusSeconds(2 * 86400), 2, 1));
         assertThat(read(get(historical), "$.awayScore")).isEqualTo(1);
         assertThat(call("DELETE", "/api/matches/" + historical, null).statusCode()).isEqualTo(204);
         assertThat(call("GET", "/api/matches/" + historical, null).statusCode()).isEqualTo(404);
@@ -97,13 +97,13 @@ class MatchApiTests {
     @Test
     void automaticLiveIsConditionalRepeatableAndUsesLatestKickoff() throws Exception {
         int due = create(body("SCHEDULED", NOW.plusSeconds(1), null, null));
-        int moved = create(body("SCHEDULED", NOW.plusSeconds(1), null, null));
-        call("PUT", "/api/matches/" + moved, body("SCHEDULED", NOW.plusSeconds(600), null, null));
-        int live = create(body("LIVE", NOW.minusSeconds(20), null, null));
-        int finished = create(body("FINISHED", NOW.minusSeconds(20), 0, 0));
-        int postponed = create(body("POSTPONED", NOW.minusSeconds(20), null, null));
-        int cancelled = create(body("CANCELLED", NOW.minusSeconds(20), null, null));
-        int past = create(body("SCHEDULED", NOW.minusSeconds(1), 7, 8));
+        int moved = create(body("SCHEDULED", NOW.plusSeconds(86401), null, null));
+        call("PUT", "/api/matches/" + moved, body("SCHEDULED", NOW.plusSeconds(2 * 86400), null, null));
+        int live = create(body("LIVE", NOW.minusSeconds(86400), null, null));
+        int finished = create(body("FINISHED", NOW.minusSeconds(2 * 86400), 0, 0));
+        int postponed = create(body("POSTPONED", NOW.minusSeconds(3 * 86400), null, null));
+        int cancelled = create(body("CANCELLED", NOW.minusSeconds(4 * 86400), null, null));
+        int past = create(body("SCHEDULED", NOW.minusSeconds(5 * 86400), 7, 8));
         assertThat(read(get(past), "$.status")).isEqualTo("LIVE");
         assertThat(read(get(past), "$.homeScore")).isNull();
         service.promoteDue();
@@ -119,8 +119,8 @@ class MatchApiTests {
         assertThat(read(get(finished), "$.status")).isEqualTo("FINISHED");
         assertThat(read(get(postponed), "$.status")).isEqualTo("POSTPONED");
         assertThat(read(get(cancelled), "$.status")).isEqualTo("CANCELLED");
-        assertThat(call("PUT", "/api/matches/" + moved, body("SCHEDULED", NOW, null, null)).statusCode())
-                .isEqualTo(200);
+        assertThat(call("PUT", "/api/matches/" + moved, body("SCHEDULED", NOW.minusSeconds(6 * 86400), null, null))
+                .statusCode()).isEqualTo(200);
         assertThat(read(get(moved), "$.status")).isEqualTo("LIVE");
     }
     @Test
@@ -156,15 +156,82 @@ class MatchApiTests {
                 "\"competitionSeasonId\":999999999")).statusCode()).isEqualTo(404);
     }
     @Test
+    void rejectsSamePairOnVietnamDateRegardlessOfSideTimeCompetitionOrStatus() throws Exception {
+        int otherCompetition = id(
+                call("POST", "/api/competitions", "{\"name\":\"" + prefix + " Cup\",\"type\":\"CUP\"}"));
+        int otherLink = id(call("POST", "/api/competition-seasons",
+                "{\"competitionId\":" + otherCompetition + ",\"seasonId\":" + season + "}"));
+        try {
+            Instant kickoff = Instant.parse("2035-02-01T13:00:00Z");
+            int existing = create(body("POSTPONED", kickoff, null, null));
+            String reversed = body("CANCELLED", kickoff.plusSeconds(3600), null, null)
+                    .replace("\"homeTeamId\":" + home + ",\"awayTeamId\":" + away,
+                            "\"homeTeamId\":" + away + ",\"awayTeamId\":" + home)
+                    .replace("\"competitionSeasonId\":" + link, "\"competitionSeasonId\":" + otherLink);
+            var rejected = call("POST", "/api/matches", reversed);
+            assertThat(rejected.statusCode()).isEqualTo(409);
+            assertThat((String) read(rejected, "$.detail")).contains("ID: " + existing);
+            assertThat(call("PUT", "/api/matches/" + existing, body("CANCELLED", kickoff, null, null)).statusCode())
+                    .isEqualTo(200);
+            assertThat(call("PATCH", "/api/matches/" + existing + "/visibility", "{\"hidden\":true}").statusCode())
+                    .isEqualTo(200);
+            assertThat(call("POST", "/api/matches", reversed).statusCode()).isEqualTo(409);
+            int nextDay = create(body("SCHEDULED", kickoff.plusSeconds(86400), null, null));
+            assertThat(get(nextDay).statusCode()).isEqualTo(200);
+        } finally {
+            call("DELETE", "/api/competition-seasons/" + otherLink, null);
+            call("DELETE", "/api/competitions/" + otherCompetition, null);
+        }
+    }
+    @Test
+    void updateRejectsAnotherMatchButAllowsSameMatchAndDifferentPair() throws Exception {
+        int third = id(call("POST", "/api/teams", "{\"name\":\"" + prefix + " Third\",\"type\":\"CLUB\"}"));
+        try {
+            int first = create(body("FINISHED", NOW.minusSeconds(86400), 1, 0));
+            int second = create(body("SCHEDULED", NOW.plusSeconds(86400), null, null));
+            assertThat(call("PUT", "/api/matches/" + first,
+                    body("FINISHED", NOW.minusSeconds(86400).plusSeconds(3600), 2, 0)).statusCode()).isEqualTo(200);
+            var rejected = call("PUT", "/api/matches/" + second,
+                    body("SCHEDULED", NOW.minusSeconds(86400), null, null));
+            assertThat(rejected.statusCode()).isEqualTo(409);
+            assertThat((String) read(rejected, "$.detail")).contains("ID: " + first);
+            assertThat(read(get(second), "$.kickoffTime")).isNotNull();
+            String differentPair = body("SCHEDULED", NOW.minusSeconds(86400), null, null)
+                    .replace("\"awayTeamId\":" + away, "\"awayTeamId\":" + third);
+            assertThat(call("PUT", "/api/matches/" + second, differentPair).statusCode()).isEqualTo(200);
+        } finally {
+            for (int value : matches)
+                call("DELETE", "/api/matches/" + value, null);
+            matches.clear();
+            call("DELETE", "/api/teams/" + third, null);
+        }
+    }
+    @Test
+    void vietnamMidnightAndDatabaseIndexEnforceThePairRule() throws Exception {
+        Instant beforeMidnight = Instant.parse("2034-12-31T16:59:59Z");
+        Instant afterMidnight = Instant.parse("2034-12-31T17:00:00Z");
+        create(body("FINISHED", beforeMidnight, 1, 0));
+        int nextDay = create(body("FINISHED", afterMidnight, 0, 1));
+        assertThat(call("POST", "/api/matches", body("FINISHED", afterMidnight.plusSeconds(1), 2, 0)).statusCode())
+                .isEqualTo(409);
+        try (var connection = dataSource.getConnection(); var statement = connection.createStatement()) {
+            assertThatThrownBy(() -> statement.executeUpdate("INSERT INTO matches "
+                    + "(competition_season_id,home_team_id,away_team_id,kickoff_time,status) VALUES (" + link + ","
+                    + away + "," + home + ",'2034-12-31T18:00:00Z','LIVE')")).isInstanceOf(java.sql.SQLException.class)
+                    .hasMessageContaining("uq_matches_pair_vietnam_day");
+        }
+        assertThat(get(nextDay).statusCode()).isEqualTo(200);
+    }
+    @Test
     void searchFiltersSortingAndPagination() throws Exception {
-        int earlier = create(body("FINISHED", NOW.minusSeconds(60), 1, 0));
-        int later = create(body("FINISHED", NOW, 0, 0));
+        int earlier = create(body("FINISHED", NOW.minusSeconds(2 * 86400), 1, 0));
+        int later = create(body("FINISHED", NOW.minusSeconds(86400), 0, 0));
         int tie = create(body("FINISHED", NOW, 0, 2));
-        int reverse = create(body("FINISHED", NOW.minusSeconds(120), 1, 2).replace(
+        int reverse = create(body("FINISHED", NOW.minusSeconds(3 * 86400), 1, 2).replace(
                 "\"homeTeamId\":" + home + ",\"awayTeamId\":" + away,
                 "\"homeTeamId\":" + away + ",\"awayTeamId\":" + home));
         String path = "/api/matches?competitionSeasonId=" + link + "&teamId=" + home + "&status=FINISHED&from="
-                + NOW.minusSeconds(60) + "&to=" + NOW + "&size=1";
+                + NOW.minusSeconds(2 * 86400) + "&to=" + NOW + "&size=1";
         var page = call("GET", path, null);
         assertThat(page.statusCode()).isEqualTo(200);
         assertThat(read(page, "$.page.totalElements")).isEqualTo(3);
@@ -183,13 +250,13 @@ class MatchApiTests {
     @Test
     void recentFormAndHeadToHeadUseFinishedHistoryBeforeKickoff() throws Exception {
         int target = create(body("SCHEDULED", NOW.plusSeconds(600), null, null));
-        int homeWin = create(body("FINISHED", NOW.minusSeconds(60), 2, 1));
-        int draw = create(body("FINISHED", NOW.minusSeconds(120), 0, 0));
-        int awayWin = create(body("FINISHED", NOW.minusSeconds(180), 1, 3).replace(
+        int homeWin = create(body("FINISHED", NOW.minusSeconds(86400), 2, 1));
+        int draw = create(body("FINISHED", NOW.minusSeconds(2 * 86400), 0, 0));
+        int awayWin = create(body("FINISHED", NOW.minusSeconds(3 * 86400), 1, 3).replace(
                 "\"homeTeamId\":" + home + ",\"awayTeamId\":" + away,
                 "\"homeTeamId\":" + away + ",\"awayTeamId\":" + home));
-        create(body("LIVE", NOW.minusSeconds(240), 2, 0));
-        create(body("FINISHED", NOW.plusSeconds(600), 5, 0));
+        create(body("LIVE", NOW.minusSeconds(4 * 86400), 2, 0));
+        create(body("FINISHED", NOW.plusSeconds(86400), 5, 0));
         String formPath = "/api/matches/" + target + "/recent-form";
         var form = call("GET", formPath, null);
         assertThat(form.statusCode()).withFailMessage(form.body()).isEqualTo(200);
@@ -257,14 +324,14 @@ class MatchApiTests {
     @Test
     void analysisPromptUsesFiveLatestMatchesBothStatSidesAndHiddenHistoryWithoutWriting() throws Exception {
         int target = create(body("SCHEDULED", NOW.plusSeconds(86400), null, null));
-        create(body("FINISHED", NOW.minusSeconds(60), 0, 0));
-        int awayFixture = create(body("FINISHED", NOW.minusSeconds(120), 2, 1).replace(
+        create(body("FINISHED", NOW.minusSeconds(86400), 0, 0));
+        int awayFixture = create(body("FINISHED", NOW.minusSeconds(2 * 86400), 2, 1).replace(
                 "\"homeTeamId\":" + home + ",\"awayTeamId\":" + away,
                 "\"homeTeamId\":" + away + ",\"awayTeamId\":" + home));
-        create(body("FINISHED", NOW.minusSeconds(180), 3, 1));
+        create(body("FINISHED", NOW.minusSeconds(3 * 86400), 3, 1));
         for (int index = 4; index <= 6; index++)
-            create(body("FINISHED", NOW.minusSeconds(index * 60L), 1, 0));
-        create(body("LIVE", NOW.minusSeconds(500), 2, 0));
+            create(body("FINISHED", NOW.minusSeconds(index * 86400L), 1, 0));
+        create(body("LIVE", NOW.minusSeconds(7 * 86400), 2, 0));
         create(body("FINISHED", NOW.plusSeconds(2 * 86400), 4, 0));
         assertThat(call("PATCH", "/api/matches/" + awayFixture + "/visibility", "{\"hidden\":true}").statusCode())
                 .isEqualTo(200);
@@ -326,7 +393,7 @@ class MatchApiTests {
         int target = create(body("SCHEDULED", NOW.plusSeconds(600), null, null));
         int newest = 0;
         for (int index = 0; index < 12; index++)
-            newest = create(body("FINISHED", NOW.minusSeconds(60L * (12 - index)), 1, 0));
+            newest = create(body("FINISHED", NOW.minusSeconds(86400L * (12 - index)), 1, 0));
         var response = call("GET", "/api/matches/" + target + "/recent-form", null);
         assertThat(response.statusCode()).withFailMessage(response.body()).isEqualTo(200);
         assertThat(read(response, "$.home.length()")).isEqualTo(10);

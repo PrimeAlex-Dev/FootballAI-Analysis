@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 
 import com.alexstudio.ai.competition.entity.Competition;
 import com.alexstudio.ai.competition.entity.CompetitionType;
@@ -26,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Configuration
 @ConditionalOnProperty(name = "app.seed.sample-data", havingValue = "true")
 public class DataInitializer implements CommandLineRunner {
+    private static final ZoneId MATCH_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     private final CompetitionRepository competitionRepository;
     private final SeasonRepository seasonRepository;
@@ -125,8 +127,10 @@ public class DataInitializer implements CommandLineRunner {
             Long homeId = teams.get(seed.home()).getId();
             Long awayId = teams.get(seed.away()).getId();
             var kickoff = OffsetDateTime.parse(seed.kickoff()).toInstant();
-            if (!matchRepository.existsByCompetitionSeasonIdAndHomeTeamIdAndAwayTeamIdAndKickoffTime(
-                    competitionSeasonId, homeId, awayId, kickoff)) {
+            var date = kickoff.atZone(MATCH_ZONE).toLocalDate();
+            var dayStart = date.atStartOfDay(MATCH_ZONE).toInstant();
+            var nextDayStart = date.plusDays(1).atStartOfDay(MATCH_ZONE).toInstant();
+            if (matchRepository.findConflictingMatchId(homeId, awayId, dayStart, nextDayStart, 0L) == null) {
                 matchRepository.save(new Match(competitionSeasonId, homeId, awayId, kickoff, seed.status(),
                         seed.homeScore(), seed.awayScore(), null));
             }

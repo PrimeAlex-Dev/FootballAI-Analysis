@@ -56,6 +56,8 @@ const messages: Record<string, string> = {
     'JSON thống kê có cấu trúc hoặc giá trị không hợp lệ.',
   'Home and away teams must be different':
     'Đội nhà và đội khách phải khác nhau.',
+  'Match already exists for these teams on this date':
+    'Cặp đội này đã có trận trong ngày đã chọn (giờ Việt Nam).',
   'Both scores must be provided together':
     'Phải nhập đủ hai tỷ số hoặc để trống cả hai.',
   'Finished match requires both scores':
@@ -108,8 +110,13 @@ export async function request<T>(
     }
     const problem = await response.json().catch(() => null)
     const detail = problem?.detail as string | undefined
+    const duplicateMatch = detail?.match(
+      /^Match already exists for these teams on this date \(ID: (\d+)\)$/,
+    )
     throw new ApiError(
-      (detail && messages[detail]) ||
+      (duplicateMatch
+        ? `Cặp đội này đã có trận trong ngày đã chọn (giờ Việt Nam), ID: ${duplicateMatch[1]}.`
+        : detail && messages[detail]) ||
         (response.status === 401 ? 'Phiên đăng nhập đã hết hạn.' : '') ||
         (response.status === 403 ? 'Bạn không có quyền truy cập.' : '') ||
         (response.status === 404 ? 'Bản ghi không còn tồn tại.' : detail) ||
