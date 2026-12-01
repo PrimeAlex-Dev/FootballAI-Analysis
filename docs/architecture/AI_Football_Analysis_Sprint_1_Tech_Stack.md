@@ -51,3 +51,7 @@ PostgreSQL, JPA/Hibernate và Flyway đã tích hợp. Docker Compose chạy c�
 Frontend quản trị dùng React Router để điều hướng, Lucide React cho icon và CSS variables cho theme. Chi tiết tại [Dashboard UI](dashboard-ui.md).
 
 Backend Docker build dùng image Maven 3.9.13 với Eclipse Temurin Java 21 để tránh tải bản phân phối Maven Wrapper trong lúc build image. Bước package vẫn giữ format check và -DskipTests; test PostgreSQL chạy riêng trong Backend CI. Maven Wrapper vẫn dùng cho local và Backend CI.
+
+## Dữ liệu mẫu
+
+`DataInitializer` chỉ phục vụ chạy backend trực tiếp từ mã nguồn ở môi trường phát triển và các bài test. Mặc định nó tắt; khi chạy local bằng IDE có thể đặt `SAMPLE_DATA_ENABLED=true` trong `.env` để bật. Test profile bật dữ liệu mẫu trên database test riêng. Maven loại `DataInitializer` khỏi JAR đóng gói, vì vậy image Docker và production không chứa hoặc chạy bộ dữ liệu mẫu, bất kể giá trị biến môi trường. Việc tắt seed không xóa dữ liệu đã có trong PostgreSQL; nếu chuyển database local lên VPS, cần xem xét dữ liệu mẫu trong bản sao trước khi chuyển.

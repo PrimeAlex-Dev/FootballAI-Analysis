@@ -19,10 +19,12 @@ import com.alexstudio.ai.match.entity.Match;
 import com.alexstudio.ai.match.entity.MatchStatus;
 import com.alexstudio.ai.match.repository.MatchRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.annotation.Transactional;
 
 @Configuration
+@ConditionalOnProperty(name = "app.seed.sample-data", havingValue = "true")
 public class DataInitializer implements CommandLineRunner {
 
     private final CompetitionRepository competitionRepository;
