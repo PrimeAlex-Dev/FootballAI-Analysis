@@ -1,4 +1,11 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import {
   Activity,
   ArrowRight,
@@ -238,6 +245,8 @@ export function CustomerLayout() {
 }
 export function MatchOverviewPage() {
   const [date, setDate] = useState(todayKey)
+  const dateItemsRef = useRef<HTMLDivElement>(null)
+  const selectedDateRef = useRef<HTMLButtonElement>(null)
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [competitionId, setCompetitionId] = useState<number | null>(null)
@@ -293,6 +302,16 @@ export function MatchOverviewPage() {
     items: visible.filter((match) => match.competitionSeasonId === id),
   }))
   const dates = [-2, -1, 0, 1, 2].map((offset) => dayOffset(date, offset))
+  useLayoutEffect(() => {
+    if (!window.matchMedia('(max-width: 640px)').matches) return
+    const items = dateItemsRef.current
+    const selected = selectedDateRef.current
+    if (!items || !selected) return
+    const itemsLeft = items.getBoundingClientRect().left
+    const selectedLeft = selected.getBoundingClientRect().left
+    items.scrollLeft +=
+      selectedLeft - itemsLeft - (items.clientWidth - selected.clientWidth) / 2
+  }, [date])
   const title =
     date === todayKey
       ? 'Trận đấu hôm nay'
@@ -354,10 +373,11 @@ export function MatchOverviewPage() {
           >
             <ChevronLeft size={18} />
           </button>
-          <div className="date-items">
+          <div className="date-items" ref={dateItemsRef}>
             {dates.map((key) => (
               <button
                 key={key}
+                ref={key === date ? selectedDateRef : null}
                 className={`date-item ${key === date ? 'active' : ''}`}
                 onClick={() => changeFilters(() => setDate(key))}
               >
