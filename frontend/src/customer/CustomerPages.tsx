@@ -252,7 +252,6 @@ export function MatchOverviewPage() {
   const [competitionId, setCompetitionId] = useState<number | null>(null)
   const [catalogRetry, setCatalogRetry] = useState(0)
   const [status, setStatus] = useState<Status | null>(null)
-  const [shown, setShown] = useState(4)
   const [collapsed, setCollapsed] = useState<number[]>([])
   const catalog = useAsync(
     () => getCompetitionSeasons(date),
@@ -281,7 +280,6 @@ export function MatchOverviewPage() {
   }, [searchInput])
   const changeFilters = (change: () => void) => {
     change()
-    setShown(4)
     setCollapsed([])
   }
   const filters: MatchFilters = {
@@ -294,12 +292,12 @@ export function MatchOverviewPage() {
     () => getMatches(filters),
     [date, search, selectedCompetitionId, status],
   )
-  const visible = result.data?.slice(0, shown) ?? []
+  const matches = result.data ?? []
   const groups = Array.from(
-    new Set(visible.map((match) => match.competitionSeasonId)),
+    new Set(matches.map((match) => match.competitionSeasonId)),
   ).map((id) => ({
     id,
-    items: visible.filter((match) => match.competitionSeasonId === id),
+    items: matches.filter((match) => match.competitionSeasonId === id),
   }))
   const dates = [-2, -1, 0, 1, 2].map((offset) => dayOffset(date, offset))
   useLayoutEffect(() => {
@@ -513,7 +511,7 @@ export function MatchOverviewPage() {
         />
       ) : result.error ? (
         <Empty title="Không tải được trận đấu" text="Vui lòng thử lại sau." />
-      ) : !visible.length ? (
+      ) : !matches.length ? (
         <Empty
           title="Không tìm thấy trận đấu"
           text="Thử ngày khác hoặc điều chỉnh bộ lọc."
@@ -558,11 +556,6 @@ export function MatchOverviewPage() {
             </section>
           )
         })
-      )}
-      {result.data && shown < result.data.length && (
-        <button className="load-more" onClick={() => setShown(shown + 4)}>
-          Xem thêm trận đấu <ArrowRight size={16} />
-        </button>
       )}
     </div>
   )
